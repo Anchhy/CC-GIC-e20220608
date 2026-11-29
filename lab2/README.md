@@ -1,12 +1,12 @@
 
 # Cloud Lab 2 Submission — Load Balancer and Auto Scaling
 
-Copy this template to `cc-lab-YOUR_ID/lab2/README.md` in your own repository. Follow [the instructions](lab2-instruction.md). Put your screenshots in `lab2/images/` with the file names below.
+Screenshots and answers for the Load Balancer and Auto Scaling lab.
 
-- **Student name:ET Anchhy**
-- **Student ID: e20220608**
-- **Learner Lab user name: ET_ANCHHY**
-- **Date completed: 5/11/2026**
+- **Student name:** ET Anchhy
+- **Student ID:** e20220608
+- **Learner Lab user name:** ET_ANCHHY
+- **Date completed:** 05/11/2026
 
 ---
 
@@ -24,7 +24,7 @@ Copy this template to `cc-lab-YOUR_ID/lab2/README.md` in your own repository. Fo
 
 ## Application Load Balancer
 
-![Load balancer list](images/05-load-balancer-list.png)
+![Load balancer listener and target group](images/05-load-balancer-listener.png)
 
 ![Load balancer details](images/06-load-balancer-details.png)
 
@@ -54,7 +54,9 @@ Copy this template to `cc-lab-YOUR_ID/lab2/README.md` in your own repository. Fo
 
 About how many minutes passed between stopping `httpd` and the new instance becoming healthy?
 
+The elapsed time was not recorded. The screenshots do not provide enough timing information to calculate it reliably.
 
+**Evidence note:** the stop-command screenshot shows instance `i-0c08dba2016408bfd`, but the replacement screenshot shows draining instance `i-06a0f788673b0f9a1`. Matching screenshots are needed to establish one continuous failure-and-replacement sequence.
 
 ## Questions
 
@@ -66,8 +68,8 @@ sends each new request to one of the healthy targets in `LoadBalancerTargetGroup
 default it uses round robin. When I refresh, the request can go to the other instance,
 and that instance answers with its own host name.
 
-If the page did not change, the browser was reusing the same open (keep-alive)
-connection. A hard refresh (Ctrl+Shift+R) or an incognito window showed the other host.
+A refresh can still return the same host. Browser caching and request routing mean
+that successive refreshes do not guarantee alternating host names.
 
 ### 2. Why was the instance unhealthy while it was still running?
 
@@ -98,13 +100,15 @@ The **Auto Scaling group** replaced it.
 
 ### 4. How many instances run normally, and when could there be 3?
 
-Normally **2** run, because the ASG keeps the desired capacity. The minimum of 2 means
-it never goes below 2, and the maximum of 3 is the upper limit.
+Normally **2** run, because the ASG keeps the desired capacity. The minimum and maximum
+bound the configured desired capacity between 2 and 3. Failures can temporarily leave
+fewer healthy instances while replacements start.
 
 There could be 3 if the desired capacity is raised to 3. That happens if a scaling policy
 adds an instance (for example, a target tracking policy when average CPU goes above a
 target), if a scheduled action changes it, or if someone sets it to 3 by hand. In this
-lab I did not add any scaling policy, so it stayed at 2. It can never go above 3.
+lab I did not add any scaling policy, so the desired capacity stayed at 2. Replacement
+or maintenance operations can temporarily change the total instance count.
 
 ### 5. How can the instances accept HTTP only from the load balancer?
 

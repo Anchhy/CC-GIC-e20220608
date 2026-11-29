@@ -21,7 +21,7 @@ Copy this template to `cc-lab-YOUR_ID/lab3/README.md` in your own repository. Fo
 
 ### Static website
 
-![Static website in the browser](images/03-s3-website.png)
+![Static website in the browser](images/03-s3-website.png.png)
 
 ---
 

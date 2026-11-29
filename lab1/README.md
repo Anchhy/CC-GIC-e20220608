@@ -1,7 +1,7 @@
 
 # Cloud Lab 1 Submission — Amazon EC2
 
-Copy this template to `cc-lab-YOUR_ID/lab1/README.md` in your own repository. Follow [the instructions](lab1-instruction.md). Put your screenshots in `lab1/images/` with the file names below.
+Screenshots and answers for the Amazon EC2 lab.
 
 - **Student name:** ET Anchhy
 - **Student ID:** e20220608
@@ -62,17 +62,20 @@ same private host name shown on the web page.
 
 ### Commands on the instance
 
-![Terminal commands](images/09-challenge-terminal.png)
+![Challenge terminal commands](images/09-challenge-terminal.png)
 
-Paste the commands you ran to install the web server and create `index.html`:
+The original challenge command history is not available in this repository. These are reference commands for completing the task, not a verified record of commands previously run:
 
 ```bash
-
+sudo dnf install -y httpd
+sudo systemctl enable --now httpd
+echo '<h1>Welcome to the EC2 Challenge</h1>' | sudo tee /var/www/html/index.html
+curl http://localhost
 ```
 
 ### Browser test
 
-![Welcome to the EC2 Challenge](images/10-challenge-browser.png)
+![Challenge browser test](images/10-challenge-browser.png)
 
 ---
 
@@ -118,12 +121,6 @@ There are two ways to check it on the running instance:
 - **In the console:** select the instance and open the **Storage** tab.
 - **On the instance:** run `lsblk` to see the size of the disk, or `df -h /` to see the size
   of the root file system.
-
-## Problems and how I solved them (optional)
-
-## AI note (optional)
-
-One suggestion an AI tool gave you and how you checked it.
 
 ## Clean up
 
