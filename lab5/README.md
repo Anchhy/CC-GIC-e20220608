@@ -1,11 +1,12 @@
 # Cloud Lab 5 Submission — AWS Database Lab
 
-Copy this template to `cc-lab-YOUR_ID/lab5/README.md` in your student repository. Follow [the lab instructions](lab5-instruction.md) and save your screenshots in `lab5/images/` with the file names below. This report is the single document that holds all your screenshots. Each heading labels the screenshot under it.
+Answers and screenshot checklist for the AWS Database Lab. The screenshots
+referenced below have not yet been added to this repository.
 
-- **Student name:**
-- **Student ID:**
-- **Learner Lab user name:**
-- **Date completed:**
+- **Student name:** ET Anchhy
+- **Student ID:** e20220608
+- **Learner Lab user name:** ET_ANCHHY
+- **Date completed:** Not recorded.
 
 Make sure resource names, statuses and endpoints are readable in every screenshot. Never show your database passwords or the AWS access key, secret key or session token.
 
@@ -69,19 +70,91 @@ The signup or login page and a sample post you created.
 
 ![Signup and sample post](images/10-signup-post.png)
 
-## Errors and troubleshooting (optional)
+## Errors and troubleshooting
 
-Screenshots of any error messages you met, and what you did about them.
+No troubleshooting history or error screenshots are recorded in this repository.
 
 ---
 
 ## Questions
 
-1. Signup writes to the Aurora **writer** endpoint and login reads from the **reader** endpoint. Your cluster has no Aurora Replica. Which instance answers the reader endpoint, and why does the application still work?
-2. A post is split between the `user_post` table in RDS and the `posts` table in DynamoDB. What does each one store, and how does `/get_posts` join them?
-3. The post ID is the username followed by the time (`%H:%M:%S`). What happens if the same user publishes two posts in the same second, or on two different days at the same time?
-4. Why does the post content go into DynamoDB instead of a SQL table, according to the lab's database design?
-5. The `users` table stores the password exactly as the user typed it, and the S3 bucket allows anyone to read its objects. Name one risk of each choice.
+### 1. Signup writes to the Aurora **writer** endpoint and login reads from the **reader** endpoint. Your cluster has no Aurora Replica. Which instance answers the reader endpoint, and why does the application still work?
+
+The **primary (writer) instance** answers both endpoints when the cluster has no
+Aurora Replica. The reader endpoint falls back to that primary instance, which can
+handle both reads and writes. Signup inserts the user through the writer endpoint,
+and login can read the committed user record through the reader endpoint because
+both connections reach the same instance. The application works, but there is no
+separate reader instance sharing the read workload.
+[AWS: Aurora reader endpoints](https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.Endpoints.Reader.html).
+
+### 2. A post is split between the `user_post` table in RDS and the `posts` table in DynamoDB. What does each one store, and how does `/get_posts` join them?
+
+From the database split described in this question, **`user_post` in RDS** stores
+the association between a user and a post ID, while **`posts` in DynamoDB** stores
+the post content under the `post_id` partition key. Uploaded image files belong
+in S3; a database record can store a reference to an image instead of its bytes.
+
+The intended `/get_posts` lookup is:
+
+1. Read the relevant user-to-post records from `user_post` in RDS.
+2. Use their post IDs to retrieve the matching items from DynamoDB's `posts` table.
+3. Combine the SQL information and post content in the backend and return the result.
+
+The shared post ID is the link between the two stores. This is an application-level
+join; an ordinary SQL `JOIN` does not directly join the RDS table to DynamoDB.
+This explanation is inferred from the README's design. The application source is
+not included here, so the exact columns, query filters, image-reference location,
+and lookup calls cannot yet be verified.
+
+### 3. The post ID is the username followed by the time (`%H:%M:%S`). What happens if the same user publishes two posts in the same second, or on two different days at the same time?
+
+Both cases generate the **same post ID**. The format has only second-level precision
+and does not include the date. For example, the same user posting at `09:30:15`
+today and tomorrow would reuse the identifier.
+
+An unconditional DynamoDB `PutItem` with that existing key replaces the earlier
+item, so the old post content can be lost. A conditional write using
+`attribute_not_exists(post_id)` would reject the duplicate instead. In RDS, a unique
+constraint on the post ID could reject the second insert; without one, multiple
+rows could refer to the same DynamoDB item. The exact outcome depends on the
+application's write order and constraints, which are not included in this repository.
+A UUID for each new post, plus duplicate-write protection, would avoid relying
+on the username and time alone.
+[AWS: DynamoDB PutItem and conditional writes](https://docs.aws.amazon.com/amazondynamodb/latest/APIReference/API_PutItem.html).
+
+### 4. Why does the post content go into DynamoDB instead of a SQL table, according to the lab's database design?
+
+The design separates the relational user-to-post association from post content
+retrieved by a known ID. DynamoDB fits that key-based access pattern: each post
+is an item identified by `post_id`, and its other attributes can vary without
+requiring a fixed set of SQL columns. This lets the lab demonstrate using a
+relational database for associations and a NoSQL store for content.
+
+SQL databases can also store post text. Using DynamoDB here is a design choice
+for the lab, rather than a requirement imposed by text content.
+[AWS: DynamoDB items, attributes, and primary keys](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.CoreComponents.html).
+
+### 5. The `users` table stores the password exactly as the user typed it, and the S3 bucket allows anyone to read its objects. Name one risk of each choice.
+
+- **Plaintext passwords:** someone who gains read access to the database or a
+  database backup immediately learns the users' passwords and can impersonate
+  them, including on other sites where they reused the password. Passwords should
+  be stored using a salted password hash, such as Argon2id, rather than plaintext.
+  [OWASP: password storage](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html).
+- **Publicly readable S3 objects:** anyone who obtains an object's URL can read or
+  copy it without signing in. Accidentally uploading a private image or document
+  would expose it. Public read access should be limited to content intended for
+  everyone; private content needs authenticated access. A public read policy does
+  not, by itself, grant upload or delete permission.
+  [AWS: S3 public access controls](https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html).
+
+## AI note
+
+AI assistance was used to draft these answers. Aurora endpoint behavior and
+DynamoDB write behavior were checked against the AWS documentation linked above.
+The application-specific lookup is identified as an inference because the source
+code is not included in this repository.
 
 ## Clean up
 
