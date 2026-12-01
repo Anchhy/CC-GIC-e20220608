@@ -21,7 +21,7 @@ Screenshots and answers for the AWS Storage Options lab.
 
 ### Static website
 
-![Static website in the browser](images/03-s3-website.png.png)
+![Static website in the browser](images/03-s3-website.png)
 
 ---
 

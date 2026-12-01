@@ -24,7 +24,7 @@ Screenshots and answers for the Load Balancer and Auto Scaling lab.
 
 ## Application Load Balancer
 
-![Load balancer listener and target group](images/05-load-balancer-listener.png)
+![Load balancer listener and target group](images/05-load-balancer-list.png)
 
 ![Load balancer details](images/06-load-balancer-details.png)
 
